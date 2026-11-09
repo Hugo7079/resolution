@@ -43,6 +43,10 @@
   ‣ 池子越跑越厚，選題品質單調上升
   ‣ 抓取掛掉還有貨，順便解掉「RSS 掛了就整天失敗」
 
+作品池與歷史當日檔（`web/data/`）原本每天 commit 回 repo；2026-11-09 起每日任務改在
+Google Cloud Run Jobs 跑，這兩樣改存在 Cloud Storage bucket，repo 裡的版本停在 2026-11-06。
+細節見 [`deploy/README.md`](deploy/README.md)。
+
 舊的做法只看當天抓到的前幾則、而且主要按摘要長度排序，
 所以長篇評論永遠贏過作品介紹（實測挑到一篇談某邦選前活動的新聞稿）。
 現在的評分問的是「這是不是一件看得到的作品」：
@@ -498,8 +502,8 @@ Sight Unseen (8/19)、品牌志 BrandInLabs (8/21)
    （原文裡這樣說的那一句），依據回原文比對不到就重寫。
    正文不足 300 字元時不驗 —— 原文自己都沒交代，逼它交依據只會逼它編一句。
 
-`content:encoded` **不進作品池**：`pool.json` 每天 commit，
-1,500 則各帶幾 KB 全文會把 repo 撐爆。它只活在記憶體與 `output/raw_*.json`，
+`content:encoded` **不進作品池**：`pool.json` 每天存檔（原本 commit 進 repo，現在存 bucket），
+1,500 則各帶幾 KB 全文會把它撐爆。它只活在記憶體與 `output/raw_*.json`，
 當天沒對上的舊候選就走連結頁那條路。
 
 順帶：正文進來之後事實錨定才真的錨得住 —— 原本只有標題加一句摘要，
@@ -626,3 +630,15 @@ src/verify_fetch.py 抓取驗證（不呼叫 LLM）
   而那些來源（Behance、Colossal…）光看標題分不出來，得再燒一次 LLM 呼叫，
   分錯的成本又比不分還高。分類改用在「今日一件」已經可靠判好的那一份上
   （見三之三），不再往作品流補。
+
+---
+
+## 每日排程：Google Cloud Run Jobs（2026-11-09 起）
+
+GitHub 帳號 11/6 因帳務問題被鎖、Actions 全停，每日排程搬到 Google Cloud，
+跟晨誌（AInews）放在同一個專案。GitHub 現在只放程式碼，`.github/workflows/` 已移除。
+
+- 台灣 06:30 由 Cloud Scheduler 準時觸發（排在晨誌 07:28 之前，Cloudflare 額度先用）
+- 一次 job：bucket 拉回作品池與當日檔 → pipeline → 部署 Firebase Hosting → 存回 bucket
+- exit code 規則不變：2 = 缺今日一件，照樣發布但 job 標紅
+- 設定、部署、手動補跑：見 [`deploy/README.md`](deploy/README.md)

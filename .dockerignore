@@ -1,0 +1,19 @@
+.git
+.github
+.claude
+.clewline
+.firebase
+__pycache__
+**/__pycache__
+*.pyc
+.DS_Store
+**/.DS_Store
+
+# 金鑰與本機設定：絕對不要打進 image
+.env
+deploy/*.env
+firebase-credentials.json
+.resolution_llm_config.json
+
+# 本機產出：作品池與當日檔在 Cloud Storage bucket，不靠 image
+output

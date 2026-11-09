@@ -11,3 +11,8 @@ output/*
 .resolution_llm_config.json
 firebase-credentials.json
 .DS_Store
+
+# Cloud Run 部署：真正的金鑰檔，絕對不能進版控
+deploy/*.env
+!deploy/*.env.example
+!deploy/config.env

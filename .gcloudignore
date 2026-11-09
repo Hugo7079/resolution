@@ -1,0 +1,22 @@
+# 上傳給 Cloud Build 的原始碼要排除的東西（跟 .dockerignore 同一套）
+.gcloudignore
+.git
+.github
+.claude
+.clewline
+.firebase
+__pycache__
+**/__pycache__
+*.pyc
+.DS_Store
+**/.DS_Store
+
+# 金鑰與本機設定：絕對不要上傳
+.env
+deploy/*.env
+!deploy/config.env
+firebase-credentials.json
+.resolution_llm_config.json
+
+# 本機產出：作品池與當日檔在 Cloud Storage bucket
+output
