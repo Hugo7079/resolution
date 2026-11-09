@@ -312,8 +312,8 @@ LLM_PROVIDERS = {
     },
     # 保留但不預設 —— 這是外部 gateway，不是自己的東西
     "d8ai": {
-        "base_url": "https://llm-gateway.d8ai.ai/",
-        "model":    "gemma-4-31B-it",
+        "base_url": "https://d8-manager.d8ai.ai/",
+        "model":    "gemma-4-31b-it",
         "rpm":      45,
     },
 }
