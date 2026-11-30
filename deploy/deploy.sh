@@ -39,7 +39,7 @@ gcloud run jobs deploy "$JOB" "${P[@]}" --region "$REGION" \
   --args job \
   --tasks 1 --max-retries 0 --task-timeout 40m \
   --cpu 1 --memory 2Gi \
-  --set-env-vars "^|^RES_LLM_PROVIDER=mistral|RES_STATE_BUCKET=${STATE_BUCKET}|RES_FIREBASE_PROJECT=${RES_FIREBASE_PROJECT}|TZ=Asia/Taipei" \
+  --set-env-vars "^|^RES_LLM_PROVIDER=d8ai|RES_STATE_BUCKET=${STATE_BUCKET}|RES_FIREBASE_PROJECT=${RES_FIREBASE_PROJECT}|TZ=Asia/Taipei" \
   --set-secrets "/secrets/resolution.env=resolution-env:latest"
 
 echo "== 3. 排程 ${RES_SCHEDULE}（Asia/Taipei）"

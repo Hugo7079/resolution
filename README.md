@@ -472,7 +472,7 @@ Sight Unseen (8/19)、品牌志 BrandInLabs (8/21)
         輸出：英文的「客觀視覺描述」—— 字體特徵、色票、構圖格線、材質工法
         （只描述看到什麼，不評論）
 
-第二段：Mistral  ministral-14b-latest
+第二段：d8ai gateway  gemma-4-31B-it（2026-11-30 前是 Mistral ministral-14b-latest）
         輸入：**原文正文** + 視覺描述 + 三層漏斗框架 + 三條紅線
         輸出：繁體中文的「今日一件」
 ```
@@ -509,7 +509,17 @@ Sight Unseen (8/19)、品牌志 BrandInLabs (8/21)
 順帶：正文進來之後事實錨定才真的錨得住 —— 原本只有標題加一句摘要，
 真的寫在文章裡的設計師名字一樣會被當成幻覺清掉。
 
-### 文字模型：為什麼是 ministral-14b（2026-09-07 實測）
+### 文字模型：2026-11-30 起改用 d8ai 的 gemma-4-31B-it
+
+Mistral 從 2026-11-26 起對原本的金鑰一律回 HTTP 402
+（`billing_no_api_budget_configured`），連四期沒有「今日一件」，所以換成 d8ai。
+
+  ‣ 網址用 `llm-gateway.d8ai.ai`，跟晨誌線上同一個；同一把金鑰在 `d8-manager.d8ai.ai` 會回 401
+  ‣ 換之前用 bucket 的作品池完整試跑 2026-11-30，第一個候選就過了所有檢查（只試一天）
+  ‣ `deploy.sh` 的 `RES_LLM_PROVIDER` 和 `resolution.env` 的 `RES_LLM_API_KEY` 要一起換
+  ‣ 換回 Mistral 要先在它的後台開通付費。下一節是當初選 ministral-14b 的紀錄
+
+### 當初為什麼選 ministral-14b（2026-09-07 實測）
 
 金鑰的額度是**分模型**發的，不是整個 workspace 一個數字：
 

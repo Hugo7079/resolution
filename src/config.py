@@ -273,7 +273,7 @@ THUMB_MAX_EDGE = int(os.getenv("RES_THUMB_MAX_EDGE", "600"))
 # ─────────────────────────────────────────────────────────────
 # 5. LLM 設定
 #
-# 兩段式：Cloudflare vision 讀圖（吐英文描述）→ Mistral 寫繁中拆解。
+# 兩段式：Cloudflare vision 讀圖（吐英文描述）→ 文字模型（預設 d8ai）寫繁中拆解。
 # 理由見 README 七：CF 的繁中生成品質不足，且 output token 單價是 input 的 14 倍。
 # ─────────────────────────────────────────────────────────────
 _LLM_CFG_FILE = BASE_DIR / ".resolution_llm_config.json"
@@ -291,6 +291,11 @@ _cfg = _load_json(_LLM_CFG_FILE)
 # 文字模型可以整組切換 —— base_url／model／key 是綁在一起的，
 # 只換其中一個必壞（Mistral 的 base_url 帶 /v1，其他家不一定帶）。
 #
+# 2026-11-30 預設從 mistral 換成 d8ai：Mistral 從 11/26 起對這把金鑰一律回
+# HTTP 402（billing_no_api_budget_configured），連四期沒有「今日一件」。
+# 要換回 mistral 得先在 Mistral 後台開通付費；provider 和金鑰要一起換。
+#
+# 以下是當初選 ministral-14b 的紀錄（mistral 那組仍保留）：
 # 2026-09-07 實測，這把 Mistral 金鑰的額度是**分模型**發的，不是整個 workspace 為零：
 #   ✓ ministral-3b / 8b / 14b、open-mistral-nemo、codestral   （30 req/min）
 #   ✗ mistral-small / medium / magistral                       （limit-req-minute: 0）
@@ -310,10 +315,12 @@ LLM_PROVIDERS = {
         "model":    "qwen2.5:14b",
         "rpm":      600,     # 自己的機器，不必節流
     },
-    # 保留但不預設 —— 這是外部 gateway，不是自己的東西
+    # 預設（2026-11-30 起）。這是外部 gateway，不是自己的東西，掛了要有換家的準備。
+    # 網址用 llm-gateway，跟晨誌線上同一個：同一把金鑰在 d8-manager 會回 401。
+    # 模型名稱的大小寫照 gateway 上的寫法。
     "d8ai": {
-        "base_url": "https://d8-manager.d8ai.ai/",
-        "model":    "gemma-4-31b-it",
+        "base_url": "https://llm-gateway.d8ai.ai/",
+        "model":    "gemma-4-31B-it",
         "rpm":      45,
     },
 }
@@ -333,8 +340,8 @@ LLM_PROVIDERS["cloudflare"] = {
     "rpm":      60,
 }
 
-LLM_PROVIDER = (os.getenv("RES_LLM_PROVIDER") or _cfg.get("provider") or "mistral").lower()
-_preset = LLM_PROVIDERS.get(LLM_PROVIDER, LLM_PROVIDERS["mistral"])
+LLM_PROVIDER = (os.getenv("RES_LLM_PROVIDER") or _cfg.get("provider") or "d8ai").lower()
+_preset = LLM_PROVIDERS.get(LLM_PROVIDER, LLM_PROVIDERS["d8ai"])
 # 每家的金鑰各自收在 providers.<name> 底下；頂層的舊欄位仍然讀得到，
 # 免得舊的設定檔一升級就整條斷掉。
 _pcfg = (_cfg.get("providers") or {}).get(LLM_PROVIDER, {})

@@ -6,7 +6,7 @@
 本 repo 要做的：
 
 ```bash
-# 1. 金鑰（Mistral、Cloudflare）
+# 1. 金鑰（d8ai gateway、Cloudflare）
 cp deploy/resolution.env.example deploy/resolution.env
 bash deploy/secrets.sh
 
